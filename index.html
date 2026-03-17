@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>発展シミュレーションEX</title>
+
+<style>
+body{
+    margin:0;
+    font-family:sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+}
+
+h1{
+    text-align:center;
+    padding:10px;
+    margin:0;
+    background:rgba(0,0,0,0.3);
+}
+
+.container{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:20px;
+    padding:20px;
+}
+
+.card{
+    background:rgba(255,255,255,0.05);
+    border-radius:15px;
+    padding:20px;
+    box-shadow:0 8px 20px rgba(0,0,0,0.3);
+}
+
+button{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    font-size:15px;
+    cursor:pointer;
+    background:linear-gradient(45deg,#00c6ff,#0072ff);
+    color:white;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.stat{
+    margin:8px 0;
+}
+
+#message{
+    margin-top:10px;
+    font-size:14px;
+    opacity:0.8;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌍 発展シミュレーションEX</h1>
+
+<div class="container">
+
+<div class="card">
+<h2>資源</h2>
+<div class="stat" id="res1Label">木材: <span id="res1">0</span></div>
+<div class="stat" id="res2Label">石: <span id="res2">0</span></div>
+<div class="stat">💰 お金: <span id="money">0</span></div>
+<button onclick="collect()">資源を集める</button>
+<button onclick="sell()">資源を売る</button>
+</div>
+
+<div class="card">
+<h2>建物</h2>
+<div class="stat">施設A: <span id="b1">0</span></div>
+<button onclick="build1()">建設（資源10）</button>
+
+<div class="stat">施設B: <span id="b2">0</span></div>
+<button onclick="build2()">建設（資源10）</button>
+</div>
+
+<div class="card">
+<h2>進行</h2>
+<div class="stat">ステージ: <span id="stage">1</span></div>
+<div class="stat">次のステージ: <span id="next">100</span>💰</div>
+<div id="message"></div>
+</div>
+
+</div>
+
+<script>
+
+let stage = 1;
+
+let res1 = 0;
+let res2 = 0;
+let money = 0;
+
+let b1 = 0;
+let b2 = 0;
+
+let names = [
+["木材","石"],
+["鉄","石炭"],
+["クリスタル","エネルギー"],
+["未知物質","コア"]
+];
+
+function collect(){
+    res1 += 1 + b1;
+    res2 += 1 + b2;
+    msg("資源を収集");
+    update();
+}
+
+function sell(){
+    let gain = res1 + res2;
+    money += gain;
+    res1 = 0;
+    res2 = 0;
+    msg("売却して +" + gain + "💰");
+    update();
+}
+
+function build1(){
+    if(res1 >= 10){
+        res1 -= 10;
+        b1++;
+        msg("施設A建設");
+    }else msg("資源不足");
+    update();
+}
+
+function build2(){
+    if(res2 >= 10){
+        res2 -= 10;
+        b2++;
+        msg("施設B建設");
+    }else msg("資源不足");
+    update();
+}
+
+function nextStage(){
+    let need = stage * 100;
+    if(money >= need){
+        money -= need;
+        stage++;
+        res1 = 0;
+        res2 = 0;
+        b1 = 0;
+        b2 = 0;
+        msg("ステージアップ！");
+    }
+}
+
+function update(){
+
+    nextStage();
+
+    document.getElementById("res1").textContent = res1;
+    document.getElementById("res2").textContent = res2;
+    document.getElementById("money").textContent = money;
+
+    document.getElementById("b1").textContent = b1;
+    document.getElementById("b2").textContent = b2;
+
+    document.getElementById("stage").textContent = stage;
+    document.getElementById("next").textContent = stage*100;
+
+    document.getElementById("res1Label").innerHTML =
+        names[Math.min(stage-1,names.length-1)][0] + ": <span id='res1'>" + res1 + "</span>";
+
+    document.getElementById("res2Label").innerHTML =
+        names[Math.min(stage-1,names.length-1)][1] + ": <span id='res2'>" + res2 + "</span>";
+}
+
+function msg(t){
+    document.getElementById("message").textContent = t;
+}
+
+setInterval(()=>{
+    res1 += b1;
+    res2 += b2;
+    update();
+},1000);
+
+</script>
+
+</body>
+</html>
